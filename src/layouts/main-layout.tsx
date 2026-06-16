@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
+import BackendStatus from '../shared/components/backend-status';
 
 interface NavItem {
   to: string;
@@ -39,6 +40,7 @@ export default function MainLayout() {
             </NavLink>
           ))}
         </nav>
+        <BackendStatus />
       </aside>
       <main className="flex-1 overflow-y-auto">
         <div className="p-8">
