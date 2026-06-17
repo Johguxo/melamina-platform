@@ -1,5 +1,6 @@
 import axios from 'axios';
 import type { AxiosError } from 'axios';
+import { useAuthStore } from '../../modules/auth/store/auth-store';
 
 const baseURL = import.meta.env.VITE_API_URL;
 
@@ -12,19 +13,8 @@ export const apiClient = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-const TOKEN_KEY = 'melamina.token';
-
-export function getAuthToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
-}
-
-export function setAuthToken(token: string | null): void {
-  if (token) localStorage.setItem(TOKEN_KEY, token);
-  else localStorage.removeItem(TOKEN_KEY);
-}
-
 apiClient.interceptors.request.use((config) => {
-  const token = getAuthToken();
+  const token = useAuthStore.getState().token;
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
@@ -45,10 +35,7 @@ apiClient.interceptors.response.use(
       'Error de red desconocido';
 
     if (status === 401) {
-      setAuthToken(null);
-      if (window.location.pathname !== '/login') {
-        window.location.assign('/login');
-      }
+      useAuthStore.getState().logout();
     }
 
     const payload: ApiErrorPayload = {
